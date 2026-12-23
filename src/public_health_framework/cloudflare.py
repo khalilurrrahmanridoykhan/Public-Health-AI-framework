@@ -66,6 +66,7 @@ class CloudflareOAuth:
     def begin_broker(self, return_uri: str) -> str:
         parsed = __import__("urllib.parse", fromlist=["urlparse"]).urlparse(self.broker_url)
         if parsed.scheme != "https" or not parsed.netloc: raise ValueError("PHFRAME_CLOUDFLARE_BROKER_URL must use HTTPS.")
+        self._probe_broker()
         state = secrets.token_urlsafe(32)
         self._save(self.state_path, {"state": state, "broker": self.broker_url, "created_at": datetime.now(timezone.utc).isoformat()})
         return f"{self.broker_url}/oauth/authorize?" + urlencode({"return_url": return_uri, "state": state})
@@ -158,6 +159,15 @@ class CloudflareOAuth:
         self.directory.mkdir(parents=True, exist_ok=True)
         if not self.key_path.exists(): self.key_path.write_bytes(Fernet.generate_key()); self.key_path.chmod(0o600)
         return Fernet(self.key_path.read_bytes().strip())
+
+    def _probe_broker(self) -> None:
+        """Raise a clear error before redirecting a user to a broker host that cannot be reached."""
+        try:
+            with urlopen(Request(self.broker_url, method="HEAD"), timeout=4): pass  # nosec B310 - fixed broker origin, reachability probe only
+        except HTTPError:
+            pass  # the broker answered (even with an error status), so its host is reachable
+        except (URLError, TimeoutError, OSError):
+            raise ValueError("The hosted Cloudflare authorization broker is unreachable right now. Set PHFRAME_CLOUDFLARE_CLIENT_ID and PHFRAME_CLOUDFLARE_CLIENT_SECRET to use your own Cloudflare OAuth app instead (see README.md).") from None
 
     def _save(self, path: Path, value: dict[str, Any]) -> None:
         self.directory.mkdir(parents=True, exist_ok=True)

@@ -280,6 +280,7 @@ def test_live_responses_match_the_reference(client: TestClient):
     # These can only succeed against a real external service, account, or Cloudflare deployment.
     external = {"PUT /api/integrations/cloudflare/account", "POST /api/integrations/dhis2/password-connect",
                 "GET /api/integrations/dhis2/data-sets", "POST /api/integrations/dhis2/import-data-set",
-                "GET /api/integrations/dhis2/connect", "POST /api/publications/deploy", "POST /api/boundaries",
+                "GET /api/integrations/dhis2/connect", "GET /api/integrations/cloudflare/connect",
+                "POST /api/publications/deploy", "POST /api/boundaries",
                 "POST /api/connectors/{connector}/sync"}
     assert operation_keys() - successes - external == set(), f"Exercise a successful response for: {sorted(operation_keys() - successes - external)}"

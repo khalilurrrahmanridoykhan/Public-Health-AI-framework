@@ -4,6 +4,10 @@ All notable changes to PHFrame will be documented here. The project intends to f
 
 ## [Unreleased]
 
+## [1.0.0rc2] - 2026-12-23
+
+These changes landed on `main` after the `1.0.0rc1` tag; they are dashboard and publishing improvements, not part of Phase 8's 1.0 stabilization scope, which `rc1` already completed.
+
 ### Added
 
 - Add a current row count (`records`) to each dataset in the `/api` metadata response, and show a "This project has no data yet" banner with a direct link to Import on the Dashboard screen whenever every dataset is empty — a brand-new project no longer looks broken before its first import.
@@ -12,6 +16,12 @@ All notable changes to PHFrame will be documented here. The project intends to f
 - Vendor GridStack and Chart.js the same way as Leaflet: fetched and cached server-side from a pinned version, served same-origin at `/assets/gridstack.css`, `/assets/gridstack.js`, and `/assets/chart.js`, so the browser never contacts a third-party CDN directly.
 - Bring the **Publish dashboard** Cloudflare bundle's charts up to the same quality as the in-app dashboard: category breakdowns and epidemiological curves now render with Chart.js (loaded from a CDN in the standalone bundle, since it has no PHFrame backend to proxy through) instead of flat `<i style="width:...">` bars, cards get a subtle shadow and hover state, and the bundle now respects `prefers-color-scheme: dark`. Re-publish an existing dashboard to pick this up — a previously deployed bundle does not update itself.
 - Make the published bundle honor each widget's current browser-only visualization choice (bar, donut, line, column, or table) instead of always falling back to one default per widget type — `POST /api/publications/preview|bundle|deploy` now accept an optional `widget_visualizations` array, populated automatically from the dashboard builder's own saved choices when you click Publish. A "map" widget set to a non-"tiles" visualization also now skips attaching its boundary GeoJSON, matching how it already behaves in the live app. Add a sticky header navigation bar to the published page, with one jump link scrolling to each visualization's card.
+
+### Fixed
+
+- Fix the header's light/dark/high-contrast theme switcher being unreachable on touch devices: the two inactive theme buttons collapsed to zero width with `pointer-events: none`, revealed only by a mouse `:hover` (or keyboard `:focus-within`), so a phone or tablet user — who has no hover state — could never tap their way to the Dark or High-contrast theme. A `(hover: none), (pointer: coarse)` media query now keeps all three buttons expanded and tappable on touch devices, while desktop mouse behavior is unchanged.
+- Fix "Publish dashboard" → "Publish to Cloudflare" silently redirecting every installation that has not configured its own `PHFRAME_CLOUDFLARE_CLIENT_ID`/`_SECRET` to `https://phframe-auth.krrkhan.com`, the documented hosted authorization broker, which currently has no DNS record — the browser hit a bare "can't be reached" error instead of PHFrame surfacing anything. `GET /api/integrations/cloudflare/connect` now probes the broker first and returns a clear `503` with setup guidance when it is unreachable, instead of redirecting into a dead end.
+- Fix the Cloudflare project-name field (in both the Publish dialog and Settings → Public dashboard hosting) logging `Invalid regular expression: ... Invalid character class` on every render in newer Chromium versions, where its `pattern` attribute is compiled under the stricter Unicode-mode (`v`-flag) regex grammar that rejects a character-class alternation. The equivalent non-alternating pattern `[a-z0-9]+(?:-[a-z0-9]+)*` validates the same project names without tripping the new grammar.
 
 ## [1.0.0rc1] - 2026-10-18
 
@@ -373,7 +383,9 @@ Phases 1–8.5 of [PLAN.md](PLAN.md) are complete. This release candidate has pa
 - Import audit history.
 - Portable HTML dashboard export.
 
-[Unreleased]: https://github.com/khalilurrrahmanridoykhan/Public-Health-AI-framework/compare/v0.9.0a3...HEAD
+[Unreleased]: https://github.com/khalilurrrahmanridoykhan/Public-Health-AI-framework/compare/v1.0.0rc2...HEAD
+[1.0.0rc2]: https://github.com/khalilurrrahmanridoykhan/Public-Health-AI-framework/compare/v1.0.0rc1...v1.0.0rc2
+[1.0.0rc1]: https://github.com/khalilurrrahmanridoykhan/Public-Health-AI-framework/compare/v0.9.0a3...v1.0.0rc1
 [0.9.0a3]: https://github.com/khalilurrrahmanridoykhan/Public-Health-AI-framework/compare/v0.9.0a2...v0.9.0a3
 [0.9.0a2]: https://github.com/khalilurrrahmanridoykhan/Public-Health-AI-framework/compare/v0.9.0a1...v0.9.0a2
 [0.9.0a1]: https://github.com/khalilurrrahmanridoykhan/Public-Health-AI-framework/compare/v0.8.0a16...v0.9.0a1

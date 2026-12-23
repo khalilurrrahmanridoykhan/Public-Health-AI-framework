@@ -104,6 +104,7 @@ button, a { touch-action: manipulation; }
 .ph-theme-switcher button:hover { color: #fff; background: rgb(255 255 255 / 12%); transform: translateY(-1px); }
 .ph-theme-switcher .ph-theme-choice-active { color: var(--ph-color-primary-strong); background: #fff; box-shadow: 0 2px 9px rgb(0 0 0 / 16%); }
 .ph-theme-switcher button:focus-visible { outline-color: #fff; outline-offset: 2px; }
+@media (hover: none), (pointer: coarse) { .ph-theme-switcher { width: 7rem; gap: .2rem; background: rgb(255 255 255 / 15%); } .ph-theme-switcher button { flex-basis: 2rem; width: 2rem; overflow: visible; opacity: 1; pointer-events: auto; transform: scale(1); } }
 .ph-logout { padding: .4rem .6rem; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .4rem; cursor: pointer; }
 .ph-main { width: min(1440px, 100%); margin: auto; padding: clamp(1rem, 3vw, 2.5rem); }
 .ph-boot-screen, .ph-dashboard-loading { display: grid; min-height: 65vh; place-items: center; padding: 2rem; }

@@ -11,3 +11,4 @@ build/
 dashboard.html
 *-dashboard.html
 outputs/
+.DS_Store
